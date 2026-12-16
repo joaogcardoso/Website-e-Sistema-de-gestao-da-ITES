@@ -137,8 +137,12 @@ jobs:
     # Testes de sistema (E2E) com Playwright contra a aplicação real em Docker.
     # O relatório HTML e o JSON dos resultados ficam como artefato da execução
     # ("relatorio-testes-e2e"), servindo de evidência da atividade de testes.
+    # Roda depois do "deployment" para não baixar dependências do Maven Central
+    # ao mesmo tempo que os outros jobs (o repositório responde 429 quando
+    # recebe muitos pedidos simultâneos).
+    needs: deployment
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       DB_PASSWORD: ci-dummy-password
       AUTH_JWT_SECRET: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
@@ -151,8 +155,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
+      - name: Construir as imagens (até 3 tentativas)
+        run: |
+          for tentativa in 1 2 3; do
+            if docker compose build; then exit 0; fi
+            echo "Falha na construção (tentativa $tentativa). Nova tentativa em 60 s..."
+            sleep 60
+          done
+          echo "::error::Não foi possível construir as imagens após 3 tentativas."
+          exit 1
       - name: Iniciar a aplicação (banco, API e portal)
-        run: docker compose up --build --detach --wait --wait-timeout 300
+        run: docker compose up --detach --wait --wait-timeout 300
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -172,6 +185,10 @@ jobs:
         if: always()
         working-directory: e2e
         run: |
+          if [ ! -f resultados/resultados.json ]; then
+            echo "## Testes E2E não executados: a aplicação não iniciou (veja as etapas anteriores)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           node -e '
             const r = require("./resultados/resultados.json");
             const s = r.stats;
@@ -196,7 +213,7 @@ jobs:
             e2e/test-results/
           retention-days: 90
       - name: Logs da aplicação em caso de falha
-        if: steps.testes.outcome == 'failure'
+        if: failure() || steps.testes.outcome == 'failure'
         run: docker compose logs --tail=200 server
       - name: Encerrar os serviços
         if: always()

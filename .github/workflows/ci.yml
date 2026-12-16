@@ -132,3 +132,72 @@ jobs:
           test "$WEB_RESULT" = success
           test "$SERVER_RESULT" = success
           test "$DEPLOYMENT_RESULT" = success
+
+  e2e:
+    # Testes de sistema (E2E) com Playwright contra a aplicação real em Docker.
+    # O relatório HTML e o JSON dos resultados ficam como artefato da execução
+    # ("relatorio-testes-e2e"), servindo de evidência da atividade de testes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_PASSWORD: ci-dummy-password
+      AUTH_JWT_SECRET: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      AUTH_TOTP_ENCRYPTION_KEY: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
+      INITIAL_ADMIN_EMAIL: coordenacao@ites.test
+      INITIAL_ADMIN_PASSWORD: "Ad#7kWq2!zRt"
+      E2E_ADMIN_EMAIL: coordenacao@ites.test
+      E2E_ADMIN_PASSWORD: "Ad#7kWq2!zRt"
+      E2E_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Iniciar a aplicação (banco, API e portal)
+        run: docker compose up --build --detach --wait --wait-timeout 300
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Instalar Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Executar testes E2E
+        id: testes
+        continue-on-error: true
+        working-directory: e2e
+        run: npx playwright test
+      - name: Resumo dos resultados
+        if: always()
+        working-directory: e2e
+        run: |
+          node -e '
+            const r = require("./resultados/resultados.json");
+            const s = r.stats;
+            const lines = ["## Testes E2E (Playwright)", "",
+              `| Aprovados | Reprovados | Ignorados | Duração |`, `|---|---|---|---|`,
+              `| ${s.expected} | ${s.unexpected} | ${s.skipped} | ${Math.round(s.duration/1000)} s |`, "",
+              "| Caso | Resultado |", "|---|---|"];
+            const walk = (suite) => { for (const spec of suite.specs ?? []) for (const t of spec.tests) {
+              const st = t.results.at(-1)?.status; lines.push(`| ${spec.title} | ${st === "passed" ? "✅ aprovado" : st === "skipped" ? "⏭️ ignorado" : "❌ reprovado"} |`); }
+              for (const child of suite.suites ?? []) walk(child); };
+            r.suites.forEach(walk);
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+      - name: Publicar relatório de testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-e2e
+          path: |
+            e2e/playwright-report/
+            e2e/resultados/
+            e2e/test-results/
+          retention-days: 90
+      - name: Logs da aplicação em caso de falha
+        if: steps.testes.outcome == 'failure'
+        run: docker compose logs --tail=200 server
+      - name: Encerrar os serviços
+        if: always()
+        run: docker compose down --volumes --remove-orphans

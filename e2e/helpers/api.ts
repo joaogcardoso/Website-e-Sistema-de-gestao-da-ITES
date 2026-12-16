@@ -109,15 +109,37 @@ export async function decideAsAdmin(
   await ctx.dispose()
 }
 
-/** Consulta, como administrador, a situação atual de uma demanda (verificação). */
+/** Situações possíveis de uma demanda. */
+export const DEMAND_STATUSES = [
+  "Pendente",
+  "Aceita para atendimento",
+  "Em atendimento",
+  "Concluída",
+  "Recusada",
+  "Cancelada",
+] as const
+
+/**
+ * Consulta, como administrador, a situação atual de uma demanda (verificação).
+ * A fila é consultada com o filtro de cada situação porque a consulta sem
+ * filtro devolve erro 500 (falha F02, coberta pelo CT25).
+ */
 export async function demandStatusAsAdmin(demandId: string): Promise<string | undefined> {
   const ctx = await api(adminToken())
-  const rows = (await (await expectOk(await ctx.get("/api/ites/demands/review"), "Consultar fila")).json()) as {
-    id: string
-    status: string
-  }[]
-  await ctx.dispose()
-  return rows.find((row) => row.id === demandId)?.status
+  try {
+    for (const status of DEMAND_STATUSES) {
+      const response = await expectOk(
+        await ctx.get(`/api/ites/demands/review?status=${encodeURIComponent(status)}`),
+        `Consultar fila (${status})`,
+      )
+      const rows = (await response.json()) as { id: string; status: string }[]
+      const found = rows.find((row) => row.id === demandId)
+      if (found) return found.status
+    }
+    return undefined
+  } finally {
+    await ctx.dispose()
+  }
 }
 
 /** Lista as demandas de um solicitante pela API (verificação de "nada foi criado"). */

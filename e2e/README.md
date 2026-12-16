@@ -17,7 +17,7 @@ e2e/
     ├── st01-autenticacao.spec.ts        # ST01 — HU02 — CT01 a CT05
     ├── st02-registrar-demanda.spec.ts   # ST02 — HU04 — CT06 a CT12
     ├── st03-acompanhar-demandas.spec.ts # ST03 — HU05 — CT13 e CT14
-    ├── st04-decidir-demanda.spec.ts     # ST04 — HU06/HU07 — CT15 a CT21
+    ├── st04-decidir-demanda.spec.ts     # ST04 — HU06/HU07 — CT15 a CT21 e CT25
     └── st05-portal-publico.spec.ts      # ST05 — HU01 — CT22 a CT24
 ```
 
@@ -26,7 +26,7 @@ e2e/
 O job `e2e` do arquivo `.github/workflows/ci.yml` roda a cada push e pull request na `main`:
 
 1. sobe a aplicação com `docker compose up`;
-2. instala o Playwright e executa os 24 casos;
+2. instala o Playwright e executa os 25 casos;
 3. mostra o resumo (aprovados e reprovados) na página da execução;
 4. publica o artefato **relatorio-testes-e2e**, com o relatório HTML, o JSON dos resultados, as capturas de tela e o trace das falhas.
 

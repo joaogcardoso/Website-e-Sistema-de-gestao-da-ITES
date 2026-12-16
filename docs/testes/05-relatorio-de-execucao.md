@@ -1,74 +1,97 @@
 # 5. Relatório de execução dos testes
 
-## Como o relatório é gerado
+Os testes rodam no job `e2e` do GitHub Actions, que sobe a aplicação real em Docker (PostgreSQL, API Spring Boot e portal) e executa os casos com o Playwright no Chromium. Na **EX01**, 19 dos 21 casos executados passaram, e os testes revelaram **duas falhas reais** do sistema (F01 e F02).
 
-A execução oficial (EX01) é feita pelo job `e2e` do GitHub Actions, que sobe a aplicação real em Docker e roda os 24 casos com o Playwright. A cada execução ficam disponíveis:
+## Onde estão as evidências
 
-- **Resumo na página da execução:** aba **Actions** → execução do CI → job `e2e` → *Summary*. Mostra a tabela com aprovados e reprovados.
-- **Artefato `relatorio-testes-e2e`:** na mesma página, seção *Artifacts*. Contém:
+- **Resumo da execução:** aba **Actions** → execução do CI → *Resumo*. A tabela "Testes E2E" mostra o resultado de cada caso.
+- **Artefato `relatorio-testes-e2e`:** link no fim do log da etapa *Publicar relatório de testes* do job `e2e`, ou na seção *Artefatos* do resumo. Contém:
   - `playwright-report/index.html`: relatório HTML, com passos, duração, erros e capturas de tela de cada caso;
   - `resultados/resultados.json`: resultados em formato de dados;
-  - `test-results/`: capturas de tela, trace (`trace.zip`) e vídeo das falhas. O trace abre com `npx playwright show-trace`.
+  - `test-results/`: capturas de tela, vídeo e trace (`trace.zip`) dos casos que falharam. O trace abre com `npx playwright show-trace` e mostra cada requisição feita à API.
 
-## Dados da execução
+## Execuções
 
-| Item | Valor |
-|---|---|
-| Execução | EX01 |
-| Data | _[preencher]_ |
-| Responsável | _[preencher]_ |
-| Ambiente | GitHub Actions (Ubuntu), aplicação em Docker, navegador Chromium |
-| Versão testada | commit _[preencher]_ da branch `main` |
-| Link da execução | _[colar o link da execução no Actions]_ |
+| Execução | Data | Versão (commit) | Link | Aprovados | Reprovados | Não executados | Duração |
+|---|---|---|---|---|---|---|---|
+| EX01 | 16/12/2026 | `bab1e58` | [execução 49797981177](https://github.com/kauafiuza/Website-e-Sistema-de-gestao-da-ITES/actions/runs/49797981177) | 19 | 2 | 3 | 429 s |
+| EX02 | _[preencher]_ | _[preencher]_ | _[preencher]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
 
-## Resultados por caso
+**Ambiente:** GitHub Actions (Ubuntu), aplicação em Docker com banco novo, navegador Chromium, 1 worker.
 
-Preencha a coluna **Obtido** com o resumo do job `e2e`.
+## EX01 — resultados por caso
 
 | Suíte | CT | Resultado esperado (resumo) | Obtido |
 |---|---|---|---|
-| ST01 | CT01 | Login válido e retorno a `/demandas` | |
-| ST01 | CT02 | Senha incorreta recusada | |
-| ST01 | CT03 | E-mail `…@ites.c` rejeitado | |
-| ST01 | CT04 | Senha vazia rejeitada | |
-| ST01 | CT05 | Área administrativa sem sessão → login | |
-| ST02 | CT06 | Demanda válida: código ITES- e Pendente | |
-| ST02 | CT07 | Descrição de 9 caracteres bloqueada | |
-| ST02 | CT08 | Descrição de 10 caracteres aceita | |
-| ST02 | CT09 | 10 caracteres com espaços recusados | |
-| ST02 | CT10 | "Outra" sem descrição bloqueada | |
-| ST02 | CT11 | "Outra" com descrição aceita | |
-| ST02 | CT12 | "Outra" só com espaços recusada | |
-| ST03 | CT13 | Só as próprias demandas | |
-| ST03 | CT14 | Situação e decisão visíveis | |
-| ST04 | CT15 | Filtro por situação | |
-| ST04 | CT16 | Aceite com justificativa | |
-| ST04 | CT17 | Decisão sem justificativa recusada | |
-| ST04 | CT18 | Conclusão sem nota recusada | |
-| ST04 | CT19 | Conclusão com nota registrada | |
-| ST04 | CT20 | Solicitante sem permissão bloqueado | |
-| ST04 | CT21 | Gestor de demandas consulta a fila | |
-| ST05 | CT22 | Página inicial publicada exibida | |
-| ST05 | CT23 | Página não publicada sem conteúdo | |
-| ST05 | CT24 | Página inexistente tratada | |
+| ST01 | CT01 | Login válido e retorno a `/demandas` | Aprovado |
+| ST01 | CT02 | Senha incorreta recusada | Aprovado |
+| ST01 | CT03 | E-mail `…@ites.c` rejeitado | Aprovado |
+| ST01 | CT04 | Senha vazia rejeitada | Aprovado |
+| ST01 | CT05 | Área administrativa sem sessão → login | Aprovado |
+| ST02 | CT06 | Demanda válida: código ITES- e Pendente | Aprovado |
+| ST02 | CT07 | Descrição de 9 caracteres bloqueada | Aprovado |
+| ST02 | CT08 | Descrição de 10 caracteres aceita | Aprovado |
+| ST02 | CT09 | 10 caracteres com espaços recusados | Aprovado |
+| ST02 | CT10 | "Outra" sem descrição bloqueada | Aprovado |
+| ST02 | CT11 | "Outra" com descrição aceita | Aprovado |
+| ST02 | CT12 | "Outra" só com espaços recusada | Aprovado |
+| ST03 | CT13 | Só as próprias demandas | Aprovado |
+| ST03 | CT14 | Situação e decisão visíveis | Aprovado |
+| ST04 | CT15 | Filtro por situação | Aprovado |
+| ST04 | CT16 | Aceite com justificativa | **Reprovado** — a decisão foi registrada na tela, mas a verificação pela fila sem filtro recebeu erro 500 (F02) |
+| ST04 | CT17 | Decisão sem justificativa recusada | Não executado (a suíte é sequencial e parou no CT16) |
+| ST04 | CT18 | Conclusão sem nota recusada | Não executado |
+| ST04 | CT19 | Conclusão com nota registrada | Não executado |
+| ST04 | CT20 | Solicitante sem permissão bloqueado | Aprovado |
+| ST04 | CT21 | Gestor de demandas consulta a fila | **Reprovado** — a API respondeu 403 ao usuário com o papel Gestor de demandas (F01) |
+| ST05 | CT22 | Página inicial publicada exibida | Aprovado |
+| ST05 | CT23 | Página não publicada sem conteúdo | Aprovado |
+| ST05 | CT24 | Página inexistente tratada | Aprovado |
 
-## Totais
+**Critério de aceitação:** atendido **parcialmente**. As funcionalidades de autenticação (HU02), registro (HU04), acompanhamento (HU05) e portal (HU01) passaram em todos os casos. A análise e decisão (HU06/HU07) apresentou falhas.
 
-| Executados | Não executados / ignorados | Aprovados | Reprovados | Critério de aceitação |
-|---|---|---|---|---|
-| _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[Total / Parcial / Nenhum]_ |
+## Ajustes depois da EX01
+
+A análise do erro do CT16 mostrou que o problema estava no sistema, não no passo testado: a decisão foi registrada, e a falha veio da consulta à fila sem filtro, usada na verificação final. Para separar as causas:
+
+1. As verificações pela API passaram a consultar a fila **sempre com filtro de situação**. Assim CT16 a CT19 testam só a decisão.
+2. Foi criado o **CT25**, que testa especificamente a fila sem filtro ("Todas", o padrão da tela) e deve reprovar enquanto a F02 existir.
+3. CT20 e CT21 passaram a conferir o **código de resposta da API** (403 ou 200), deixando explícito o motivo de cada resultado.
+
+**Resultado esperado na EX02:** 25 casos; 23 aprovados e 2 reprovados (CT21 por F01 e CT25 por F02), até que a equipe corrija os defeitos.
+
+## EX02 — resultados
+
+Preencha com o resumo do job `e2e` da execução seguinte ao commit dos ajustes.
+
+| CT | Obtido |
+|---|---|
+| CT01 a CT15 | _[ ]_ |
+| CT16 a CT19 | _[ ]_ |
+| CT20 | _[ ]_ |
+| CT21 | _[ ]_ |
+| CT22 a CT24 | _[ ]_ |
+| CT25 | _[ ]_ |
 
 ## Falhas identificadas
 
 ### F01 — O papel "Gestor de demandas" não tem nenhuma permissão (CT21)
 
-Esta falha foi identificada na análise do código para derivar os casos de teste. O CT21 foi escrito para confirmá-la na execução.
-
 - **Requisito afetado:** M3 do documento da ITES e HU06. O perfil Gestor de demandas deve analisar, aceitar e recusar demandas.
+- **Evidência (EX01):** o trace do CT21 mostra `GET /api/ites/demands/review` respondendo **403** para um usuário com o papel `DEMAND_MANAGER`. A tela exibe "Você não tem permissão para consultar demandas.".
 - **Causa:** a migração `server/src/main/resources/db/migration/V23__ites_domain.sql` cria os papéis `DEMAND_MANAGER` (Gestor de demandas) e `COLLABORATOR` (Colaborador), mas só associa permissões ao `ADMINISTRATOR`. Não existe tela nem API para associar permissões a um papel.
-- **Efeito:** um usuário com o papel Gestor de demandas abre `/administracao/demandas` e recebe "Você não tem permissão para consultar demandas.". Hoje só o administrador consegue analisar demandas.
-- **Correção sugerida:** nova migração que associe ao `DEMAND_MANAGER` as permissões `demands.read`, `demands.review` e `demands.decide`, e as permissões pertinentes ao `COLLABORATOR`.
+- **Correção sugerida:** nova migração que associe ao `DEMAND_MANAGER` as permissões `demands.read`, `demands.review` e `demands.decide`, e ao `COLLABORATOR` as permissões pertinentes.
+- **Severidade:** alta. Hoje só o administrador consegue analisar demandas.
+
+### F02 — A fila de demandas sem filtro devolve erro 500 (CT16 na EX01; CT25)
+
+- **Requisito afetado:** HU06, CA01. O analista autorizado deve consultar a fila de demandas.
+- **Evidência (EX01):** `GET /api/ites/demands/review` sem o parâmetro `status` respondeu **500 Internal Server Error**. Com o filtro de uma situação, a mesma consulta funciona (CT15 aprovado).
+- **Efeito para o usuário:** a tela "Gestão de demandas" abre com o filtro "Todas". Por isso **até o administrador** vê "Você não tem permissão para consultar demandas." ao entrar, e só consegue trabalhar escolhendo uma situação no filtro. A mensagem é enganosa: o problema não é de permissão.
+- **Causa:** em `DemandService.listForReview`, a consulta usa `WHERE (? IS NULL OR d.status=?)`. Quando o parâmetro vai nulo, o PostgreSQL não consegue determinar o tipo dele e a consulta falha.
+- **Correção sugerida:** declarar o tipo do parâmetro, `WHERE (CAST(? AS varchar) IS NULL OR d.status = ?)`, ou montar a consulta sem a condição quando não houver filtro. Também vale a tela diferenciar erro do servidor (500) de falta de permissão (403).
+- **Severidade:** alta. Afeta a tela principal da equipe.
 
 ### Observação de usabilidade (CT09 e CT12)
 
-A tela aceita enviar uma descrição que só tem 10 caracteres por causa de espaços nas pontas, e uma condição "Outra" preenchida só com espaços. O servidor recusa corretamente, mas a mensagem exibida é genérica ("Confira os dados e tente novamente."). Sugestão: validar sem os espaços também na tela e dizer qual campo está errado.
+A tela aceita enviar uma descrição que só tem 10 caracteres por causa de espaços nas pontas, e uma condição "Outra" preenchida só com espaços. O servidor recusa corretamente, mas a mensagem é genérica ("Confira os dados e tente novamente."). Sugestão: validar sem os espaços também na tela e dizer qual campo está errado.

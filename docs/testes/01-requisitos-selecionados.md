@@ -34,6 +34,7 @@ Foram selecionadas **5 funcionalidades** da aplicação, a partir das histórias
 
 ### HU06 e HU07 — Localizar, classificar e decidir demandas
 
+- **HU06 CA01:** o analista autorizado consulta a fila de demandas (inclusive sem filtro, que é o padrão da tela).
 - **HU06 CA02:** o filtro por situação mostra só as demandas daquela situação.
 - **HU06 CA04:** quem não tem autorização não consulta a fila.
 - **HU07 CA01:** a partir de Pendente, só Aceita, Recusada ou Cancelada (RB04); a decisão registra a justificativa.

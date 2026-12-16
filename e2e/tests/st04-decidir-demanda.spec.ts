@@ -13,7 +13,7 @@ import { demandCard, loginAndOpen } from "../helpers/ui"
 
 /**
  * ST04 — Localizar, classificar e decidir demandas (HU06 e HU07; RB04, RB05, RB08)
- * Procedimento: PT04. Casos: CT15 a CT21.
+ * Procedimento: PT04. Casos: CT15 a CT21 e CT25.
  *
  * Técnicas: classes de equivalência sobre a situação de origem (Pendente,
  * Em atendimento), sobre a justificativa (preenchida x vazia), sobre a nota
@@ -128,13 +128,29 @@ test.describe("ST04 - Análise e decisão de demandas (analista autorizado)", ()
     await expect(page.getByRole("status")).toHaveText("Decisão registrada.")
     expect(await demandStatusAsAdmin(demands.conclude.id)).toBe("Concluída")
   })
+
+  test("CT25 - Fila sem filtro (\"Todas\") lista as demandas para o analista", { tag: ["@HU06"] }, async () => {
+    // Classe válida: analista autorizado consulta a fila sem escolher situação
+    // (é o filtro padrão da tela).
+    const queue = page.waitForResponse((response) => /\/api\/ites\/demands\/review$/.test(response.url()))
+    await page.getByLabel("Filtrar por situação").selectOption("")
+
+    // Esperado: a API responde 200 e as demandas de todas as situações aparecem.
+    expect((await queue).status()).toBe(200)
+    await expect(demandCard(page, demands.noJustification.code)).toBeVisible()
+    await expect(demandCard(page, demands.conclude.code)).toBeVisible()
+    await expect(page.getByText("Você não tem permissão para consultar demandas.")).toHaveCount(0)
+  })
 })
 
 test.describe("ST04 - Controle de acesso à gestão de demandas", () => {
   test("CT20 - Solicitante sem permissão não consulta a fila de demandas", { tag: ["@HU06"] }, async ({ page }) => {
     // Classe inválida: usuário autenticado, mas só com o papel Solicitante.
+    const queue = page.waitForResponse((response) => response.url().includes("/api/ites/demands/review"))
     await loginAndOpen(page, requester, "/administracao/demandas")
 
+    // Esperado: a API recusa por falta de permissão (403) e a tela avisa.
+    expect((await queue).status()).toBe(403)
     await expect(page.getByRole("status")).toHaveText("Você não tem permissão para consultar demandas.")
     await expect(page.locator("article")).toHaveCount(0)
   })
@@ -145,8 +161,14 @@ test.describe("ST04 - Controle de acesso à gestão de demandas", () => {
     const manager = await createUser("Gestor")
     await grantRole(manager.id, "DEMAND_MANAGER")
     await loginAndOpen(page, manager, "/administracao/demandas")
-
     await expect(page.getByRole("heading", { name: "Gestão de demandas" })).toBeVisible()
+
+    // Filtra por "Pendente" para não depender da consulta sem filtro (F02).
+    const queue = page.waitForResponse((response) => response.url().includes("/api/ites/demands/review?status="))
+    await page.getByLabel("Filtrar por situação").selectOption("Pendente")
+
+    // Esperado: a API autoriza (200) e a fila mostra as demandas pendentes.
+    expect((await queue).status()).toBe(200)
     await expect(demandCard(page, demands.noJustification.code)).toBeVisible()
     await expect(page.getByText("Você não tem permissão para consultar demandas.")).toHaveCount(0)
   })

@@ -1,6 +1,6 @@
 # 2. Casos de teste
 
-24 casos de teste em 5 suítes. Os passos detalhados estão nos [procedimentos](03-suites-e-procedimentos.md), e cada caso está automatizado no script indicado.
+25 casos de teste em 5 suítes. Os passos detalhados estão nos [procedimentos](03-suites-e-procedimentos.md), e cada caso está automatizado no script indicado.
 
 **Técnicas:** CE = classes de equivalência; AVL = análise de valor-limite.
 
@@ -19,6 +19,7 @@
 | Justificativa (HU07) | preenchida · vazia | CT16, CT17 |
 | Nota de conclusão (HU07) | preenchida · vazia | CT18, CT19 |
 | Perfil de acesso (HU06) | administrador · solicitante · gestor de demandas | CT15, CT20, CT21 |
+| Filtro da fila (HU06) | situação escolhida · sem filtro ("Todas") | CT15, CT25 |
 | Estado da página (HU01) | publicada · cadastrada sem publicação · inexistente | CT22 a CT24 |
 
 ## ST01 — Autenticação (HU02) · `e2e/tests/st01-autenticacao.spec.ts`
@@ -58,7 +59,7 @@
 
 ## ST04 — Análise e decisão de demandas (HU06 e HU07) · `e2e/tests/st04-decidir-demanda.spec.ts`
 
-**Pré-condição comum:** um solicitante com 3 demandas: D1 e D2 Pendentes, e D3 levada a "Em atendimento". Analista com papel Administrador autenticado em `/administracao/demandas` (CT15 a CT19).
+**Pré-condição comum:** um solicitante com 3 demandas: D1 e D2 Pendentes, e D3 levada a "Em atendimento". Analista com papel Administrador autenticado em `/administracao/demandas` (CT15 a CT19 e CT25).
 
 | CT | Objetivo | Técnica | Dados de entrada | Resultado esperado |
 |---|---|---|---|---|
@@ -67,8 +68,9 @@
 | CT17 | Recusar decisão sem justificativa | CE inválida | D2; justificativa vazia; botão "Recusada" | "Decisão recusada…"; D2 continua Pendente |
 | CT18 | Recusar conclusão sem nota | CE inválida | D3; justificativa preenchida; nota vazia; "Concluída" | Botões oferecidos: Concluída, Cancelada; "Decisão recusada…"; D3 continua Em atendimento |
 | CT19 | Concluir com nota | CE válida | D3; justificativa e nota preenchidas | "Decisão registrada."; D3 passa a Concluída |
-| CT20 | Negar a fila a quem não tem permissão | CE inválida (perfil) | Solicitante comum em `/administracao/demandas` | "Você não tem permissão para consultar demandas."; nenhum cartão |
-| CT21 | Permitir a fila ao Gestor de demandas | CE válida (perfil) | Usuário com o papel `DEMAND_MANAGER` | A fila é exibida com as demandas, sem a mensagem de falta de permissão |
+| CT20 | Negar a fila a quem não tem permissão | CE inválida (perfil) | Solicitante comum em `/administracao/demandas` | API responde 403; "Você não tem permissão para consultar demandas."; nenhum cartão |
+| CT21 | Permitir a fila ao Gestor de demandas | CE válida (perfil) | Usuário com o papel `DEMAND_MANAGER`; filtro "Pendente" | API responde 200 e a fila exibe as demandas pendentes |
+| CT25 | Listar a fila sem filtro (padrão da tela) | CE válida (filtro) | Analista autorizado; filtro "Todas" | API responde 200 e as demandas de todas as situações aparecem (D2 e D3), sem mensagem de erro |
 
 ## ST05 — Portal público (HU01) · `e2e/tests/st05-portal-publico.spec.ts`
 

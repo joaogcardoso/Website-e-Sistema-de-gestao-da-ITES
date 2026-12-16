@@ -7,7 +7,7 @@ Os casos estão agrupados em 5 suítes, uma por funcionalidade. Cada suíte tem 
 | ST01 | Autenticação (HU02) | CT01 a CT05 | PT01 | `e2e/tests/st01-autenticacao.spec.ts` |
 | ST02 | Registrar demanda (HU04) | CT06 a CT12 | PT02 | `e2e/tests/st02-registrar-demanda.spec.ts` |
 | ST03 | Acompanhar minhas demandas (HU05) | CT13, CT14 | PT03 | `e2e/tests/st03-acompanhar-demandas.spec.ts` |
-| ST04 | Análise e decisão (HU06, HU07) | CT15 a CT21 | PT04 | `e2e/tests/st04-decidir-demanda.spec.ts` |
+| ST04 | Análise e decisão (HU06, HU07) | CT15 a CT21, CT25 | PT04 | `e2e/tests/st04-decidir-demanda.spec.ts` |
 | ST05 | Portal público (HU01) | CT22 a CT24 | PT05 | `e2e/tests/st05-portal-publico.spec.ts` |
 
 ## Ambiente de execução (comum a todos os procedimentos)
@@ -66,11 +66,11 @@ Os casos estão agrupados em 5 suítes, uma por funcionalidade. Cada suíte tem 
 | 4 | **CT13:** ler os códigos exibidos | Exatamente os 2 códigos de A; o de B não aparece |
 | 5 | **CT14:** conferir os cartões | Decidida: nova situação e "Decisão: <justificativa>"; a outra segue Pendente, sem decisão |
 
-## PT04 — Análise e decisão de demandas (CT15 a CT21)
+## PT04 — Análise e decisão de demandas (CT15 a CT21 e CT25)
 
-**Pré-condições:** um solicitante com D1 e D2 Pendentes e D3 em "Em atendimento" (levada pela API: Pendente → Aceita → Em atendimento).
+**Pré-condições:** um solicitante com D1 e D2 Pendentes e D3 em "Em atendimento" (levada pela API: Pendente → Aceita → Em atendimento). As verificações pela API consultam a fila sempre com filtro de situação, para não depender da falha F02.
 
-**Ordem:** primeiro o filtro (CT15), depois as decisões. As decisões que devem ser recusadas (CT17 e CT18) usam demandas diferentes das que devem ser aceitas, e CT19 só conclui D3 depois de CT18 comprovar que a conclusão sem nota não alterou a situação.
+**Ordem:** primeiro o filtro (CT15), depois as decisões e, por último, a fila sem filtro (CT25). As decisões que devem ser recusadas (CT17 e CT18) usam demandas diferentes das que devem ser aceitas, e CT19 só conclui D3 depois de CT18 comprovar que a conclusão sem nota não alterou a situação.
 
 | Passo | Ação (automatizada) | Resultado esperado |
 |---|---|---|
@@ -80,8 +80,9 @@ Os casos estão agrupados em 5 suítes, uma por funcionalidade. Cada suíte tem 
 | 4 | **CT17:** "Analisar" D2; justificativa vazia; "Recusada" | "Decisão recusada…"; D2 continua Pendente |
 | 5 | **CT18:** filtrar "Em atendimento"; "Analisar" D3; justificar, deixar a nota vazia e clicar em "Concluída" | Botões: Concluída, Cancelada; "Decisão recusada…"; D3 continua Em atendimento |
 | 6 | **CT19:** preencher a nota de conclusão e clicar em "Concluída" | "Decisão registrada."; D3 Concluída |
-| 7 | **CT20:** em nova sessão, o solicitante comum abre `/administracao/demandas` | "Você não tem permissão para consultar demandas."; nenhum cartão |
-| 8 | **CT21:** criar um usuário com o papel Gestor de demandas e abrir `/administracao/demandas` | A fila é exibida com as demandas |
+| 7 | **CT25:** voltar o filtro para "Todas" | API responde 200; D2 e D3 aparecem; nenhuma mensagem de erro |
+| 8 | **CT20:** em nova sessão, o solicitante comum abre `/administracao/demandas` | API responde 403; "Você não tem permissão para consultar demandas."; nenhum cartão |
+| 9 | **CT21:** criar um usuário com o papel Gestor de demandas, abrir `/administracao/demandas` e filtrar por "Pendente" | API responde 200; a fila exibe as demandas pendentes |
 
 ## PT05 — Portal público (CT22 a CT24)
 

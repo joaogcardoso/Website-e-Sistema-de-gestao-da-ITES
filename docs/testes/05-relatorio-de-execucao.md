@@ -1,6 +1,6 @@
 # 5. Relatório de execução dos testes
 
-Os testes rodam no job `e2e` do GitHub Actions, que sobe a aplicação real em Docker (PostgreSQL, API Spring Boot e portal) e executa os casos com o Playwright no Chromium. Na **EX01**, 19 dos 21 casos executados passaram, e os testes revelaram **duas falhas reais** do sistema (F01 e F02).
+Os testes rodam no job `e2e` do GitHub Actions, que sobe a aplicação real em Docker (PostgreSQL, API Spring Boot e portal) e executa os casos com o Playwright no Chromium. Na execução final (**EX02**), 23 dos 25 casos passaram. Os 2 reprovados correspondem a **duas falhas reais** do sistema (F01 e F02), descritas no fim deste relatório.
 
 ## Onde estão as evidências
 
@@ -15,7 +15,7 @@ Os testes rodam no job `e2e` do GitHub Actions, que sobe a aplicação real em D
 | Execução | Data | Versão (commit) | Link | Aprovados | Reprovados | Não executados | Duração |
 |---|---|---|---|---|---|---|---|
 | EX01 | 16/12/2026 | `bab1e58` | [execução 49797981177](https://github.com/kauafiuza/Website-e-Sistema-de-gestao-da-ITES/actions/runs/49797981177) | 19 | 2 | 3 | 429 s |
-| EX02 | _[preencher]_ | _[preencher]_ | _[preencher]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
+| EX02 | 16/12/2026 | `253cd9a` | [CI do commit 253cd9a](https://github.com/kauafiuza/Website-e-Sistema-de-gestao-da-ITES/commit/253cd9a3bb846792f77f84ae5ef971dad4d6cda8) | 23 | 2 | 0 | 245 s |
 
 **Ambiente:** GitHub Actions (Ubuntu), aplicação em Docker com banco novo, navegador Chromium, 1 worker.
 
@@ -62,16 +62,18 @@ A análise do erro do CT16 mostrou que o problema estava no sistema, não no pas
 
 ## EX02 — resultados
 
-Preencha com o resumo do job `e2e` da execução seguinte ao commit dos ajustes.
+Execução seguinte ao ajuste dos testes, com os 25 casos. O resultado foi exatamente o esperado.
 
 | CT | Obtido |
 |---|---|
-| CT01 a CT15 | _[ ]_ |
-| CT16 a CT19 | _[ ]_ |
-| CT20 | _[ ]_ |
-| CT21 | _[ ]_ |
-| CT22 a CT24 | _[ ]_ |
-| CT25 | _[ ]_ |
+| CT01 a CT15 | Aprovados |
+| CT16 a CT19 | Aprovados (com a verificação pela fila filtrada, a decisão foi testada isoladamente) |
+| CT20 | Aprovado |
+| CT21 | **Reprovado** — 403 para o papel Gestor de demandas (F01) |
+| CT22 a CT24 | Aprovados |
+| CT25 | **Reprovado** — erro 500 na fila sem filtro (F02) |
+
+**Critério de aceitação:** atendido para HU01, HU02, HU04, HU05 e HU07. **Não atendido** para HU06 (análise da fila) até a correção de F01 e F02. Depois da correção, basta rodar o CI de novo: CT21 e CT25 devem passar sem mudar os testes.
 
 ## Falhas identificadas
 

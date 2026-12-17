@@ -22,6 +22,7 @@ A organização do repositório mantém as pastas `docs` (documentação) e `dat
 - [Integração da base executável](architecture/implementation.md)
 - [Estado de implementação e ponto de retomada](IMPLEMENTATION_STATUS.md)
 - [Dívidas Técnicas](technical-debt.md)
+- [Convenção dos cartões de dívida técnica](dt-tasks.md)
 
 - [Integração contínua](ci.md)
 - [Comparação de autorização e provisão de administrador](security/comparison-cplug-scraper.md)

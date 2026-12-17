@@ -1,0 +1,13 @@
+# id	situacao	rotulos	titulo
+DT-01	pendente	DT-código,DT-testes	Corrigir permissões do papel Gestor de demandas
+DT-02	pendente	DT-código,DT-testes	Corrigir erro 500 na fila de demandas sem filtro
+DT-03	pendente	DT-código	Indicar o campo inválido em entradas compostas só por espaços
+DT-04	pendente	DT-banco,DT-documentação	Reconciliar modelo acadêmico e schema operacional
+DT-05	pendente	DT-banco,DT-infraestrutura	Separar credenciais de migração e runtime
+DT-06	pendente	DT-código	Completar integração das páginas no editor
+DT-07	pendente	DT-infraestrutura,DT-documentação	Configurar implantação, domínio, TLS e backups
+DT-08	pendente	DT-processo	Configurar proteção da branch e validações obrigatórias
+DT-09	pendente	DT-testes	Ampliar testes E2E e acessibilidade
+DT-10	pendente	DT-código,DT-documentação	Transformar conteúdo institucional estático em conteúdo versionado
+DT-11	tratada	DT-testes,DT-documentação	Especificar e automatizar testes E2E dos fluxos principais
+DT-12	pendente	DT-código	Automatizar a geração de PDF

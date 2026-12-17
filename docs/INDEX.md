@@ -21,6 +21,7 @@ A organização preserva os nomes `docs` e `database` previstos no repositório.
 A organização do repositório mantém as pastas `docs` (documentação) e `database` (scripts do banco de dados). Os arquivos de texto que existiam inicialmente nesses caminhos apenas indicavam a finalidade de cada pasta; ver a auditoria.
 - [Integração da base executável](architecture/implementation.md)
 - [Estado de implementação e ponto de retomada](IMPLEMENTATION_STATUS.md)
+- [Dívidas Técnicas](technical-debt.md)
 
 - [Integração contínua](ci.md)
 - [Comparação de autorização e provisão de administrador](security/comparison-cplug-scraper.md)
